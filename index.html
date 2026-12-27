@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Timer</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="carbon.js"></script>
+<script defer src="timer.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <h1><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Cube Timer</h1>
+  <select id="cube" aria-label="キューブの種類"></select>
+  <button id="add" title="キューブを追加"><img src="icons/add.svg" alt="キューブを追加"></button>
+</div></header>
+<main class="wrap">
+  <p id="error" role="alert" hidden></p>
+  <section id="panel">
+    <button id="expand" title="全画面"><img src="icons/expand-screen.svg" alt="全画面"></button>
+    <div id="pad" role="button" tabindex="0" aria-label="計測">
+      <span id="status" role="status">待機中</span>
+      <div id="digits">0.000</div>
+      <div id="hint"></div>
+    </div>
+    <div id="stats">
+      <div><span><img src="icons/trophy.svg" alt="">ベスト</span><strong id="best"></strong></div>
+      <div><span>直近5回の平均</span><strong id="avg5"></strong></div>
+      <div><span>直近10回の平均</span><strong id="avg10"></strong></div>
+      <div><span>直近20回の平均</span><strong id="avg20"></strong></div>
+    </div>
+  </section>
+  <div class="bottom">
+    <section>
+      <div class="bar"><h2><img src="icons/chart--line.svg" alt="">タイムの推移</h2>
+        <select id="range" aria-label="表示範囲"><option value="20">直近20回</option><option value="50">直近50回</option><option value="0">すべて</option></select>
+      </div>
+      <div id="plot"><canvas role="img" aria-label="計測順のタイム（秒）"></canvas><span id="empty">計測するとグラフが表示されます</span></div>
+    </section>
+    <section>
+      <div class="bar"><h2><img src="icons/recently-viewed.svg" alt="">計測履歴</h2><span id="count"></span></div>
+      <div id="history"></div>
+    </section>
+  </div>
+</main>
+<dialog>
+  <h2 id="title"></h2>
+  <p id="detail"></p>
+  <input id="name" aria-label="キューブ名" placeholder="例：ミラーキューブ" maxlength="36">
+  <p id="warning" role="alert"></p>
+  <footer><cds-button id="cancel" kind="secondary">キャンセル</cds-button><cds-button id="confirm">追加</cds-button></footer>
+</dialog>
+</body>
+</html>
