@@ -52,11 +52,18 @@ function withUnit(ms) {
 }
 
 function display(ms) {
-  const value = format(ms);
-  if (digits.textContent.length !== value.length) {
-    digits.style.fontSize = value.length > 7 ? 'min(' + 155 / value.length + 'cqw,19vh)' : "";
+  const value = format(ms).padStart(6, "0");
+  if (digits.childElementCount !== value.length) {
+    digits.replaceChildren(...Array.from(value, character => {
+      const cell = document.createElement("span");
+      if (character === "." || character === ":") cell.className = "separator";
+      return cell;
+    }));
   }
-  digits.textContent = value;
+  for (let i = 0; i < value.length; i++) {
+    const cell = digits.children[i];
+    if (cell.textContent !== value[i]) cell.textContent = value[i];
+  }
 }
 function state(next, status, hint) {
   phase = next;
