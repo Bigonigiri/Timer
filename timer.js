@@ -39,7 +39,17 @@ for (const name of names) cube.add(new Option(name, name));
 const last = read("selected", defaults[0]);
 if (names.includes(last)) cube.value = last;
 const recordKey = () => "times." + cube.value;
-const format = ms => (ms / 1000).toFixed(3);
+function format(ms) {
+  if (ms < 60000) return (ms / 1000).toFixed(3);
+  const minutes = Math.floor(ms / 60000);
+  const seconds = Math.floor(ms / 1000) % 60;
+  const hundredths = Math.floor(ms / 10) % 100;
+  return [minutes, seconds, hundredths].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function withUnit(ms) {
+  return format(ms) + (ms < 60000 ? "秒" : "");
+}
 
 function display(ms) {
   const value = format(ms);
@@ -155,7 +165,7 @@ function openDialog(index) {
   deleting = index;
   const remove = index !== undefined;
   get("title").textContent = remove ? "記録を削除" : "キューブを追加";
-  get("detail").textContent = remove ? cube.value + " の " + format(records[index].ms) + " 秒の記録を削除しますか？" : "キューブ名";
+  get("detail").textContent = remove ? cube.value + " の " + withUnit(records[index].ms) + " の記録を削除しますか？" : "キューブ名";
   get("name").hidden = remove;
   get("name").value = get("warning").textContent = "";
   get("confirm").kind = remove ? "danger" : "primary";
@@ -201,12 +211,13 @@ function draw() {
   ctx.scale(devicePixelRatio,devicePixelRatio);
   const high = data.reduce((max,r) => Math.max(max,r.ms),0);
   const low = data.reduce((min,r) => Math.min(min,r.ms),high);
-  const rawStep = Math.max(1, (high-low)/3);
+  const rawStep = Math.max(high >= 60000 ? 10 : 1, (high-low)/3);
   const unit = 10 ** Math.floor(Math.log10(rawStep));
   const step = unit * [1,2,5,10].find(n => n*unit >= rawStep);
   const base = Math.max(0, Math.round(((high+low)/2 - 2*step)/step)*step);
   ctx.font = "12px Segoe UI";
-  const left = data.length ? ctx.measureText(format(base+4*step)+"秒").width + 10 : 0;
+  const labels = Array.from({length:5}, (_,i) => withUnit(base+(4-i)*step));
+  const left = data.length ? Math.max(...labels.map(label => ctx.measureText(label).width)) + 10 : 0;
   const width = w-left-16, height = h-58;
   ctx.fillStyle = "#525252";
   for (let i=0; i<=4; i++) {
@@ -214,7 +225,7 @@ function draw() {
     ctx.fillStyle = "#e0e0e0";
     ctx.fillRect(left,y,width,1);
     ctx.fillStyle = "#525252";
-    if (data.length) ctx.fillText(format(base+(4-i)*step)+"秒",0,y+4);
+    if (data.length) ctx.fillText(labels[i],0,y+4);
   }
   const points = data.map((r,i) => [
     left + (data.length===1 ? width/2 : width*i/(data.length-1)),
